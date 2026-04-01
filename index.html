@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Bunny Generator</title>
+    <style>
+        @font-face {
+            font-family: 'JetBrains Mono';
+            src: url('fonts/JetBrainsMono-Regular.ttf') format('truetype');
+            font-weight: 400;
+            font-display: swap;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+            background: #fff;
+            color: #222;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem 4rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .logo {
+            font-family: 'JetBrains Mono', 'Courier New', monospace;
+            font-size: 1.1rem;
+            line-height: 1.3;
+            white-space: pre;
+            display: inline-block;
+            margin-bottom: 1rem;
+            color: #444;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+        }
+
+        .header p {
+            color: #888;
+            font-size: 0.95rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #666;
+            margin-bottom: 0.4rem;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 80px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 0.75rem;
+            font-family: inherit;
+            font-size: 1rem;
+            color: #222;
+            resize: vertical;
+            transition: border-color 0.2s;
+            line-height: 1.5;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #999;
+        }
+
+        textarea::placeholder {
+            color: #bbb;
+        }
+
+        .hint {
+            font-size: 0.8rem;
+            color: #aaa;
+            margin-top: 0.3rem;
+            margin-bottom: 2rem;
+        }
+
+        .preview-label {
+            font-size: 0.75rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #999;
+            margin-bottom: 0.5rem;
+        }
+
+        .bunny-output {
+            background: #fafafa;
+            border: 1px solid #eee;
+            border-radius: 6px;
+            padding: 1.25rem;
+            font-family: 'JetBrains Mono', 'Courier New', monospace;
+            font-size: 0.85rem;
+            line-height: 1.35;
+            white-space: pre;
+            overflow-x: auto;
+            min-height: 160px;
+            margin-bottom: 1.5rem;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.6rem 1.2rem;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            background: #fff;
+            font-family: inherit;
+            font-size: 0.9rem;
+            color: #333;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s;
+            flex: 1;
+            justify-content: center;
+            min-width: 120px;
+        }
+
+        .btn:hover {
+            background: #f5f5f5;
+            border-color: #bbb;
+        }
+
+        .btn:active {
+            background: #eee;
+        }
+
+        .btn.copied {
+            background: #f0faf0;
+            border-color: #aca;
+            color: #464;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 1.5rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: #333;
+            color: #fff;
+            padding: 0.6rem 1.25rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            z-index: 99;
+            transition: transform 0.3s cubic-bezier(0.34, 1.4, 0.64, 1);
+            pointer-events: none;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 3rem;
+            font-size: 0.8rem;
+            color: #ccc;
+        }
+
+        @media (max-width: 500px) {
+            .container { padding: 2rem 1rem 3rem; }
+            .bunny-output { font-size: 0.7rem; padding: 1rem; }
+            .buttons { flex-direction: column; }
+            .btn { flex: unset; width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header class="header">
+        <div class="logo">(\__/)
+(•ㅅ•)
+/ 　 づ</div>
+        <h1>Sign Bunny Generator</h1>
+        <p>Lass das Häschen deine Botschaft halten.</p>
+    </header>
+
+    <label for="messageInput">Deine Nachricht</label>
+    <textarea id="messageInput" placeholder="Frohe Ostern!" maxlength="500" rows="3"></textarea>
+    <div class="hint">Mehrzeilig möglich — jede Zeile wird ins Schild geschrieben.</div>
+
+    <div class="preview-label">Vorschau</div>
+    <div class="bunny-output" id="bunnyOutput"></div>
+
+    <div class="buttons">
+        <button class="btn" id="btnCopy" onclick="copyToClipboard()">
+            <span id="copyText">Kopieren</span>
+        </button>
+        <button class="btn" onclick="downloadAsImage()">
+            Als Bild speichern
+        </button>
+        <button class="btn" onclick="randomMessage()">
+            Zufallsspruch
+        </button>
+    </div>
+
+    <footer class="footer">
+        Schöne Ostern — Mach jemandem eine Freude.
+    </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+    const bunnyArt = [
+        '(\\__/) ||',
+        '(•ㅅ•) ||',
+        '/ 　 づ'
+    ];
+
+    function generateBunny(text) {
+        if (!text.trim()) text = 'Frohe Ostern!';
+
+        const lines = text.split('\n');
+        const maxLen = Math.max(...lines.map(l => [...l].length));
+        const width = Math.max(maxLen, 1);
+
+        const paddedLines = lines.map(line => {
+            const pad = width - [...line].length;
+            return line + ' '.repeat(pad);
+        });
+
+        const top = ' ' + '＿'.repeat(width + 2);
+        const bottom = ' ' + '￣'.repeat(width + 2);
+
+        let result = top + '\n';
+        paddedLines.forEach((line, i) => {
+            const left = i === 0 ? '／' : '｜';
+            const right = i === paddedLines.length - 1 ? '＼' : '｜';
+            result += left + ' ' + line + ' ' + right + '\n';
+        });
+        result += bottom + '\n';
+        bunnyArt.forEach(line => { result += line + '\n'; });
+
+        return result.trimEnd();
+    }
+
+    const textarea = document.getElementById('messageInput');
+    const output = document.getElementById('bunnyOutput');
+
+    function updatePreview() {
+        output.textContent = generateBunny(textarea.value);
+    }
+
+    textarea.addEventListener('input', updatePreview);
+    updatePreview();
+
+    function copyToClipboard() {
+        navigator.clipboard.writeText(output.textContent).then(() => {
+            const btn = document.getElementById('btnCopy');
+            const label = document.getElementById('copyText');
+            btn.classList.add('copied');
+            label.textContent = 'Kopiert!';
+            showToast('In die Zwischenablage kopiert.');
+            setTimeout(() => {
+                btn.classList.remove('copied');
+                label.textContent = 'Kopieren';
+            }, 2000);
+        });
+    }
+
+    function downloadAsImage() {
+        const text = output.textContent;
+        const lines = text.split('\n');
+        const fontSize = 20;
+        const lineHeight = fontSize * 1.4;
+        const px = 40, py = 30;
+
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        ctx.font = `${fontSize}px "JetBrains Mono", "Courier New", monospace`;
+        const maxW = Math.max(...lines.map(l => ctx.measureText(l).width));
+
+        canvas.width = maxW + px * 2;
+        canvas.height = lines.length * lineHeight + py * 2;
+
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.font = `${fontSize}px "JetBrains Mono", "Courier New", monospace`;
+        ctx.fillStyle = '#222';
+        ctx.textBaseline = 'top';
+        lines.forEach((line, i) => {
+            ctx.fillText(line, px, py + i * lineHeight);
+        });
+
+        const link = document.createElement('a');
+        link.download = 'sign-bunny.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('Bild wird heruntergeladen.');
+    }
+
+    const randomMessages = [
+        'Frohe Ostern!',
+        'Der Frühling\nist da.',
+        'Alles wächst\nund blüht.',
+        'Zeit für\nNeues.',
+        'Die Sonne\nkommt zurück.',
+        'Lass es\nwachsen.',
+        'Alles hat\nseine Zeit.',
+        'Neuanfang\nliegt in\nder Luft.',
+        'Sei gut\nzu dir.',
+        'Jeden Tag\nein bisschen\nmehr Licht.',
+        'Die Natur\nerwacht.',
+        'Stille Freude\nüber das\nwas kommt.',
+        'Wachstum\nbraucht\nGeduld.',
+        'Der erste\nwarme Tag\nim Jahr.',
+        'Aufblühen.',
+    ];
+
+    function randomMessage() {
+        const msg = randomMessages[Math.floor(Math.random() * randomMessages.length)];
+        textarea.value = msg;
+        updatePreview();
+    }
+
+    function showToast(message) {
+        const toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    textarea.focus();
+</script>
+
+</body>
+</html>
